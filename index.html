@@ -1,0 +1,377 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusPro - Student Management System</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f3f5fa;color:#26334a}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#17243d;color:white;padding:24px 16px}
+.logo{font-size:24px;font-weight:bold;margin-bottom:35px}
+.logo span{color:#63a6ff}
+.menu{display:grid;gap:8px}
+.menu button{background:none;border:0;color:#cbd5e5;padding:14px;text-align:left;border-radius:8px;cursor:pointer}
+.menu button:hover,.menu button.active{background:#304766;color:white}
+.main{flex:1;padding:25px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:12px}
+header h1{font-size:25px}
+header p{font-size:13px;color:#8993a5;margin-top:6px}
+.admin{background:white;padding:13px;border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 15px #17243d0b;margin-bottom:18px}
+.stat p{font-size:13px;color:#8490a4}
+.stat h2{font-size:28px;margin-top:12px}
+.blue{color:#347ee8}.green{color:#16a37a}.orange{color:#ed9b32}.purple{color:#9568e9}
+.section{display:none}
+.section.active{display:block}
+.panel h3{margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dce2ec;border-radius:7px;margin-top:7px;margin-bottom:15px}
+label{font-size:13px;font-weight:bold;color:#526078}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.primary{background:#347ee8;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer}
+.danger{background:#ffeded;color:#df4444;border:0;padding:8px;border-radius:5px;cursor:pointer}
+.secondary{background:#eef2f8;border:0;padding:10px;border-radius:7px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #edf0f5;font-size:13px}
+th{background:#f8f9fc;color:#77849a}
+.table-wrap{overflow-x:auto}
+.search{max-width:240px}
+.note{font-size:12px;color:#8290a5;margin-bottom:15px}
+.actions{display:flex;gap:6px}
+@media(max-width:850px){
+.sidebar{width:190px}
+.stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+.layout{display:block}
+.sidebar{width:100%;padding:15px}
+.logo{margin-bottom:12px}
+.menu{display:flex;overflow-x:auto}
+.menu button{white-space:nowrap;padding:10px}
+.main{padding:15px}
+.form-grid{grid-template-columns:1fr}
+header h1{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+<div class="logo">Campus<span>Pro.</span></div>
+<nav class="menu">
+<button class="active" onclick="page('dashboard',this)">▦ Dashboard</button>
+<button onclick="page('register',this)">＋ Registration</button>
+<button onclick="page('students',this)">♙ Students</button>
+<button onclick="page('attendance',this)">▣ Attendance</button>
+<button onclick="page('exams',this)">✎ Examination</button>
+<button onclick="page('fees',this)">₹ Fees</button>
+<button onclick="page('teachers',this)">♧ Teachers</button>
+</nav>
+</aside>
+
+<main class="main">
+
+<header>
+<div>
+<h1 id="heading">Dashboard</h1>
+<p>College Administration / Student Management System</p>
+</div>
+<div class="admin">👤 Administrator</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section active">
+<div class="stats">
+<div class="stat"><p>Total Students</p><h2 class="blue" id="total">0</h2></div>
+<div class="stat"><p>Total Teachers</p><h2 class="green" id="teacherCount">0</h2></div>
+<div class="stat"><p>Attendance Records</p><h2 class="orange" id="attendanceCount">0</h2></div>
+<div class="stat"><p>Fee Records</p><h2 class="purple" id="feeCount">0</h2></div>
+</div>
+<div class="panel">
+<h3>Welcome to CampusPro 🎓</h3>
+<p>Manage your college student information, attendance, examination, fees and teacher details in one application.</p>
+<br>
+<button class="primary" onclick="page('register')">+ Register New Student</button>
+</div>
+<div class="panel">
+<h3>Recently Registered Students</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Course</th></tr></thead>
+<tbody id="recent"></tbody>
+</table></div>
+</div>
+</section>
+
+<!-- REGISTRATION -->
+<section id="register" class="section">
+<div class="panel">
+<h3 id="formTitle">Student Registration</h3>
+<p class="note">Enter complete personal and academic information.</p>
+<form id="studentForm">
+<div class="form-grid">
+<div><label>Full Name *</label><input id="name" required></div>
+<div><label>Email *</label><input id="email" type="email" required></div>
+<div><label>Mobile Number *</label><input id="phone" pattern="[0-9]{10}" maxlength="10" required></div>
+<div><label>Date of Birth</label><input id="dob" type="date"></div>
+<div><label>Gender</label><select id="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Department</label>
+<select id="department">
+<option>Computer Science</option>
+<option>Artificial Intelligence</option>
+<option>Information Technology</option>
+<option>Electronics</option>
+<option>Mechanical</option>
+<option>Civil</option>
+</select></div>
+<div><label>Course</label><input id="course" placeholder="B.Tech / B.E / BCA"></div>
+<div><label>Semester</label><select id="semester">
+<option>1</option><option>2</option><option>3</option><option>4</option>
+<option>5</option><option>6</option><option>7</option><option>8</option>
+</select></div>
+<div><label>Admission Year</label><input id="year" type="number" placeholder="2026"></div>
+<div><label>Address</label><input id="address"></div>
+</div>
+<button class="primary" type="submit">Save Student</button>
+<button class="secondary" type="button" onclick="resetStudent()">Clear</button>
+</form>
+</div>
+</section>
+
+<!-- STUDENTS -->
+<section id="students" class="section">
+<div class="panel">
+<div class="panel-head">
+<h3>Student Records</h3>
+<input class="search" id="search" placeholder="Search student..." oninput="render()">
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Semester</th><th>Action</th></tr></thead>
+<tbody id="studentTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="section">
+<div class="panel">
+<h3>Attendance Management</h3>
+<form id="attendanceForm">
+<label>Student ID</label><input id="attId" type="number" required>
+<label>Date</label><input id="attDate" type="date" required>
+<label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option></select>
+<button class="primary">Save Attendance</button>
+</form>
+</div>
+<div class="panel">
+<h3>Attendance Records</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Student ID</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="attendanceTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<!-- EXAMINATION -->
+<section id="exams" class="section">
+<div class="panel">
+<h3>Examination and Marks</h3>
+<form id="examForm">
+<label>Student ID</label><input id="examId" type="number" required>
+<label>Subject Name</label><input id="subject" required>
+<label>Marks (out of 100)</label><input id="marks" type="number" min="0" max="100" required>
+<button class="primary">Save Result</button>
+</form>
+</div>
+<div class="panel">
+<h3>Examination Results</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Student ID</th><th>Subject</th><th>Marks</th><th>Result</th><th>Action</th></tr></thead>
+<tbody id="examTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<!-- FEES -->
+<section id="fees" class="section">
+<div class="panel">
+<h3>Fee Management</h3>
+<form id="feeForm">
+<label>Student ID</label><input id="feeId" type="number" required>
+<label>Total Fees (₹)</label><input id="totalFee" type="number" min="0" required>
+<label>Paid Amount (₹)</label><input id="paidFee" type="number" min="0" required>
+<label>Payment Date</label><input id="paymentDate" type="date" required>
+<button class="primary">Save Fee Record</button>
+</form>
+</div>
+<div class="panel">
+<h3>Fee Records</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Student ID</th><th>Total</th><th>Paid</th><th>Pending</th><th>Action</th></tr></thead>
+<tbody id="feeTable"></tbody>
+</table></div>
+</div>
+</section>
+
+<!-- TEACHERS -->
+<section id="teachers" class="section">
+<div class="panel">
+<h3>Teacher Registration</h3>
+<form id="teacherForm">
+<label>Teacher Name</label><input id="teacherName" required>
+<label>Email</label><input id="teacherEmail" type="email" required>
+<label>Department</label><input id="teacherDepartment" required>
+<label>Phone</label><input id="teacherPhone" required pattern="[0-9]{10}">
+<button class="primary">Add Teacher</button>
+</form>
+</div>
+<div class="panel">
+<h3>Teacher Records</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Phone</th><th>Action</th></tr></thead>
+<tbody id="teacherTable"></tbody>
+</table></div>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+let students=JSON.parse(localStorage.getItem("students")||"[]");
+let attendance=JSON.parse(localStorage.getItem("attendance")||"[]");
+let exams=JSON.parse(localStorage.getItem("exams")||"[]");
+let fees=JSON.parse(localStorage.getItem("fees")||"[]");
+let teachers=JSON.parse(localStorage.getItem("teachers")||"[]");
+let editingId=null;
+
+function save(){
+localStorage.setItem("students",JSON.stringify(students));
+localStorage.setItem("attendance",JSON.stringify(attendance));
+localStorage.setItem("exams",JSON.stringify(exams));
+localStorage.setItem("fees",JSON.stringify(fees));
+localStorage.setItem("teachers",JSON.stringify(teachers));
+render();
+}
+
+function safe(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function page(id,btn){
+document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll(".menu button").forEach(x=>x.classList.remove("active"));
+if(btn)btn.classList.add("active");
+else{
+let buttons=document.querySelectorAll(".menu button");
+let names=["dashboard","register","students","attendance","exams","fees","teachers"];
+buttons[names.indexOf(id)]?.classList.add("active");
+}
+let titles={dashboard:"Dashboard",register:"Student Registration",students:"Student Records",attendance:"Attendance Management",exams:"Examination",fees:"Fee Management",teachers:"Teacher Management"};
+document.getElementById("heading").textContent=titles[id];
+render();
+}
+
+document.getElementById("studentForm").onsubmit=e=>{
+e.preventDefault();
+let s={
+id:editingId||Date.now(),
+name:name.value,email:email.value,phone:phone.value,
+dob:dob.value,gender:gender.value,department:department.value,
+course:course.value,semester:semester.value,year:year.value,address:address.value
+};
+if(editingId){
+students=students.map(x=>x.id===editingId?s:x);
+}else students.push(s);
+save();
+resetStudent();
+alert("Student information saved successfully!");
+page("students");
+};
+
+function resetStudent(){
+studentForm.reset();
+editingId=null;
+formTitle.textContent="Student Registration";
+}
+
+function editStudent(id){
+let s=students.find(x=>x.id===id);
+if(!s)return;
+editingId=id;
+["name","email","phone","dob","gender","department","course","semester","year","address"].forEach(k=>document.getElementById(k).value=s[k]||"");
+formTitle.textContent="Edit Student";
+page("register");
+}
+
+function deleteItem(type,id){
+if(!confirm("Are you sure you want to delete this record?"))return;
+if(type==="student")students=students.filter(x=>x.id!==id);
+if(type==="attendance")attendance=attendance.filter(x=>x.id!==id);
+if(type==="exam")exams=exams.filter(x=>x.id!==id);
+if(type==="fee")fees=fees.filter(x=>x.id!==id);
+if(type==="teacher")teachers=teachers.filter(x=>x.id!==id);
+save();
+}
+
+attendanceForm.onsubmit=e=>{
+e.preventDefault();
+if(!students.some(s=>s.id==attId.value)){alert("Student ID not found");return;}
+attendance.push({id:Date.now(),student:attId.value,date:attDate.value,status:attStatus.value});
+save();attendanceForm.reset();alert("Attendance saved!");
+};
+
+examForm.onsubmit=e=>{
+e.preventDefault();
+if(!students.some(s=>s.id==examId.value)){alert("Student ID not found");return;}
+exams.push({id:Date.now(),student:examId.value,subject:subject.value,marks:Number(marks.value)});
+save();examForm.reset();alert("Examination result saved!");
+};
+
+feeForm.onsubmit=e=>{
+e.preventDefault();
+let total=Number(totalFee.value),paid=Number(paidFee.value);
+if(!students.some(s=>s.id==feeId.value)){alert("Student ID not found");return;}
+if(paid>total){alert("Paid amount cannot exceed total fees");return;}
+fees.push({id:Date.now(),student:feeId.value,total,paid,date:paymentDate.value});
+save();feeForm.reset();alert("Fee record saved!");
+};
+
+teacherForm.onsubmit=e=>{
+e.preventDefault();
+teachers.push({id:Date.now(),name:teacherName.value,email:teacherEmail.value,department:teacherDepartment.value,phone:teacherPhone.value});
+save();teacherForm.reset();alert("Teacher added successfully!");
+};
+
+function render(){
+total.textContent=students.length;
+teacherCount.textContent=teachers.length;
+attendanceCount.textContent=attendance.length;
+feeCount.textContent=fees.length;
+
+let q=(search?.value||"").toLowerCase();
+studentTable.innerHTML=students.filter(s=>(s.name+" "+s.email+" "+s.department).toLowerCase().includes(q)).map(s=>`
+<tr><td>${s.id}</td><td>${safe(s.name)}</td><td>${safe(s.email)}</td><td>${safe(s.phone)}</td><td>${safe(s.department)}</td><td>${safe(s.semester)}</td><td><div class="actions"><button class="secondary" onclick="editStudent(${s.id})">Edit</button><button class="danger" onclick="deleteItem('student',${s.id})">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="7">No students found</td></tr>';
+
+recent.innerHTML=students.slice(-5).reverse().map(s=>`<tr><td>${s.id}</td><td>${safe(s.name)}</td><td>${safe(s.department)}</td><td>${safe(s.course)}</td></tr>`).join("")||'<tr><td colspan="4">No records yet</td></tr>';
+
+attendanceTable.innerHTML=attendance.map(a=>`<tr><td>${a.student}</td><td>${a.date}</td><td>${a.status}</td><td><button class="danger" onclick="deleteItem('attendance',${a.id})">Delete</button></td></tr>`).join("");
+
+examTable.innerHTML=exams.map(a=>`<tr><td>${a.student}</td><td>${safe(a.subject)}</td><td>${a.marks}/100</td><td>${a.marks>=35?"PASS":"FAIL"}</td><td><button class="danger" onclick="deleteItem('exam',${a.id})">Delete</button></td></tr>`).join("");
+
+feeTable.innerHTML=fees.map(a=>`<tr><td>${a.student}</td><td>₹${a.total}</td><td>₹${a.paid}</td><td>₹${a.total-a.paid}</td><td><button class="danger" onclick="deleteItem('fee',${a.id})">Delete</button></td></tr>`).join("");
+
+teacherTable.innerHTML=teachers.map(t=>`<tr><td>${t.id}</td><td>${safe(t.name)}</td><td>${safe(t.email)}</td><td>${safe(t.department)}</td><td>${safe(t.phone)}</td><td><button class="danger" onclick="deleteItem('teacher',${t.id})">Delete</button></td></tr>`).join("");
+}
+
+render();
+</script>
+</body>
+</html>
