@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CampusPro Student Management System</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -51,16 +51,12 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
 .empty{text-align:center;padding:25px;color:#64748b}
 .notice{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:8px;color:#1e40af;margin-bottom:16px;font-size:13px}
 .edit-notice{display:none;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:12px;border-radius:7px;margin-bottom:15px}
-.attendance-table{min-width:650px}
-.attendance-table th,.attendance-table td{text-align:center}
-.attendance-table td:nth-child(2),.attendance-table td:nth-child(3){text-align:left}
 .mark-option{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border:1px solid #cbd5e1;border-radius:7px;cursor:pointer;font-weight:bold;color:#475569}
 .mark-option input{display:none}
 .mark-option.present:has(input:checked){background:#dcfce7;border-color:#16a34a;color:#15803d}
 .mark-option.absent:has(input:checked){background:#fee2e2;border-color:#dc2626;color:#dc2626}
-.attendance-summary{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0}
-.summary-chip{padding:10px 15px;border-radius:8px;background:#f1f5f9;font-size:14px}
-.summary-chip strong{font-size:17px;margin-left:5px}
+.summary{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0}
+.summary span{padding:10px 15px;border-radius:8px;background:#f1f5f9;font-size:14px}
 @media(max-width:700px){
  .sidebar{position:static;width:100%;padding:12px}
  .brand{padding:8px 10px}
@@ -123,17 +119,17 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
    <div class="panel">
     <h2>Welcome to CampusPro</h2>
     <p>Manage students, teachers, attendance, examination results and fees.</p>
-    <br><div class="notice">Student records are displayed in the order they were registered, with automatic serial numbers.</div>
+    <br><div class="notice">Student USNs are generated automatically in serial order.</div>
    </div>
   </section>
 
   <section class="page" id="students">
    <div class="panel">
     <h2 id="studentsFormTitle">Add Student</h2>
-    <div class="edit-notice" id="studentsEditNotice">Editing student record.</div>
+    <div class="edit-notice" id="studentsEditNotice">Editing student record. USN cannot be changed.</div>
     <form id="studentsForm">
      <div class="form-grid">
-      <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001" pattern="[A-Za-z0-9]+" title="Enter a valid USN"></div>
+      <div class="field"><label>Student USN (Automatic)</label><input name="usn" id="studentUSN" readonly required></div>
       <div class="field"><label>Full Name *</label><input name="name" required></div>
       <div class="field"><label>Date of Birth</label><input name="dob" type="date"></div>
       <div class="field"><label>Gender</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
@@ -152,7 +148,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
     </form>
    </div>
    <div class="panel">
-    <h2>Student Records</h2>
+    <h2>Student Records (Serial Wise)</h2>
     <input class="search" id="studentsSearch" placeholder="Search USN, name, department...">
     <div class="table-wrap" id="studentsTable"></div>
    </div>
@@ -182,22 +178,19 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
   <section class="page" id="attendance">
    <div class="panel">
     <h2>Easy Class Attendance</h2>
-    <div class="notice">Select the date once. Then choose Present (P) or Absent (A) for each student. Student USNs and names are loaded automatically from Student Records.</div>
+    <div class="notice">Choose the date once. Mark P for Present or A for Absent for each student. USNs and names are loaded automatically.</div>
     <div class="form-grid">
-     <div class="field">
-      <label>Attendance Date *</label>
-      <input type="date" id="attendanceDate" required>
-     </div>
+     <div class="field"><label>Attendance Date *</label><input type="date" id="attendanceDate" required></div>
     </div>
     <div class="actions">
      <button type="button" class="green" id="allPresentBtn">Mark All Present</button>
      <button type="button" class="danger" id="allAbsentBtn">Mark All Absent</button>
      <button type="button" class="secondary" id="clearMarksBtn">Clear Marks</button>
     </div>
-    <div class="attendance-summary">
-     <div class="summary-chip">Present: <strong id="presentCount">0</strong></div>
-     <div class="summary-chip">Absent: <strong id="absentCount">0</strong></div>
-     <div class="summary-chip">Not Marked: <strong id="unmarkedCount">0</strong></div>
+    <div class="summary">
+     <span>Present: <strong id="presentCount">0</strong></span>
+     <span>Absent: <strong id="absentCount">0</strong></span>
+     <span>Not Marked: <strong id="unmarkedCount">0</strong></span>
     </div>
     <div class="table-wrap" id="attendanceRegister"></div>
     <div class="actions">
@@ -208,7 +201,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
    </div>
    <div class="panel">
     <h2>Attendance History</h2>
-    <input class="search" id="attendanceSearch" placeholder="Search by USN or date...">
+    <input class="search" id="attendanceSearch" placeholder="Search USN or date...">
     <div class="table-wrap" id="attendanceHistory"></div>
    </div>
   </section>
@@ -220,7 +213,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
     <div class="notice">Internal: 50 | External: 50 | Total: 100 | Minimum passing marks: 35.</div>
     <form id="examsForm">
      <div class="form-grid">
-      <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001"></div>
+      <div class="field"><label>Student USN *</label><select name="usn" required><option value="">Select Student</option></select></div>
       <div class="field"><label>Subject *</label><input name="subject" required></div>
       <div class="field"><label>Internal Marks (50) *</label><input name="internal" type="number" min="0" max="50" required></div>
       <div class="field"><label>External Marks (50) *</label><input name="external" type="number" min="0" max="50" required></div>
@@ -240,7 +233,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
     <div class="edit-notice" id="feesEditNotice">Editing fee record.</div>
     <form id="feesForm">
      <div class="form-grid">
-      <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001"></div>
+      <div class="field"><label>Student USN *</label><select name="usn" required><option value="">Select Student</option></select></div>
       <div class="field"><label>Total Fee *</label><input name="totalFee" type="number" min="0" step="0.01" required></div>
       <div class="field"><label>Paid Amount *</label><input name="paidAmount" type="number" min="0" step="0.01" required></div>
       <div class="field"><label>Payment Date</label><input name="date" type="date"></div>
@@ -260,14 +253,15 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
 <script>
 "use strict";
 
+const prefix="campuspro_";
+const editing={};
+
 const definitions={
- students:{fields:["usn","name","dob","gender","phone","email","department","course","semester","admissionYear","address"],columns:["Serial No.","USN","Name","DOB","Gender","Phone","Email","Department","Course","Semester","Admission Year","Address"],title:"Student",save:"Save Student"},
+ students:{fields:["usn","name","dob","gender","phone","email","department","course","semester","admissionYear","address"],columns:["Serial","USN","Name","DOB","Gender","Phone","Email","Department","Course","Semester","Admission Year","Address"],title:"Student",save:"Save Student"},
  teachers:{fields:["name","department","subject","phone","email"],columns:["Name","Department","Subject","Phone","Email"],title:"Teacher",save:"Save Teacher"},
  exams:{fields:["usn","subject","internal","external"],columns:["USN","Subject","Internal","External","Total","Result","Grade"],title:"Examination Result",save:"Save Result"},
  fees:{fields:["usn","totalFee","paidAmount","date","mode"],columns:["USN","Total Fee","Paid","Pending","Date","Mode"],title:"Fee Record",save:"Save Fee"}
 };
-const prefix="campuspro_";
-const editing={};
 const keys=Object.keys(definitions);
 
 function makeId(){
@@ -290,6 +284,33 @@ function saveData(key,data){
 function escapeHTML(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+
+/* AUTOMATIC SERIAL USN */
+function usnNumber(usn){
+ const match=String(usn||"").match(/^2JI25CI(\d+)$/i);
+ return match?Number(match[1]):0;
+}
+function getNextUSN(){
+ const students=getData("students");
+ let highest=Number(localStorage.getItem(prefix+"last_usn")||0);
+ students.forEach(s=>highest=Math.max(highest,usnNumber(s.usn)));
+ return "2JI25CI"+String(highest+1).padStart(3,"0");
+}
+function sortStudents(){
+ const students=getData("students");
+ students.sort((a,b)=>usnNumber(a.usn)-usnNumber(b.usn));
+ saveData("students",students);
+ return students;
+}
+function prepareStudentForm(){
+ if(!editing.students)document.getElementById("studentUSN").value=getNextUSN();
+}
+function updateStudentSequence(usn){
+ const number=usnNumber(usn);
+ const old=Number(localStorage.getItem(prefix+"last_usn")||0);
+ if(number>old)localStorage.setItem(prefix+"last_usn",String(number));
+}
+
 function login(e){
  e.preventDefault();
  if(document.getElementById("username").value.trim()==="admin"&&document.getElementById("password").value==="admin123"){
@@ -309,7 +330,7 @@ function showPage(page){
  document.getElementById(page).classList.add("active");
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  document.getElementById("pageTitle").textContent=page==="exams"?"Examinations":page.charAt(0).toUpperCase()+page.slice(1);
- if(page==="attendance")renderAttendanceRegister();
+ if(page==="attendance")renderAttendanceRegister(getSavedMarks(document.getElementById("attendanceDate").value));
 }
 function readForm(key){
  const form=document.getElementById(key+"Form"),r={};
@@ -323,17 +344,17 @@ function saveRecord(key){
  const form=document.getElementById(key+"Form");
  if(!form.reportValidity())return;
  const r=readForm(key);
+ const data=getData(key);
+ const isEdit=Boolean(editing[key]);
  r._id=editing[key]||makeId();
  if(r.usn)r.usn=r.usn.toUpperCase();
- const data=getData(key),isEdit=Boolean(editing[key]);
 
  if(key==="students"){
-  if(data.some(s=>s.usn.toUpperCase()===r.usn&&s._id!==r._id)){
-   alert("This USN already exists.");return;
-  }
+  if(!isEdit)r.usn=getNextUSN();
+  else r.usn=data.find(s=>s._id===editing[key]).usn;
  }
  if(["exams","fees"].includes(key)&&!findStudent(r.usn)){
-  alert("Student USN not found. Please add the student first.");return;
+  alert("Student not found. Please add the student first.");return;
  }
  if(key==="exams"){
   const i=Number(r.internal),x=Number(r.external);
@@ -349,14 +370,22 @@ function saveRecord(key){
  }
  let updated;
  if(isEdit){
-  const index=data.findIndex(item=>item._id===editing[key]);
+  const index=data.findIndex(s=>s._id===editing[key]);
   if(index<0){alert("Record not found.");cancelEdit(key);return;}
   updated=data.slice();updated[index]=r;
  }else updated=data.concat(r);
+
+ if(key==="students"){
+  updated.sort((a,b)=>usnNumber(a.usn)-usnNumber(b.usn));
+ }
  if(!saveData(key,updated))return;
+ if(key==="students"&&!isEdit)updateStudentSequence(r.usn);
  delete editing[key];
- form.reset();setEditMode(key,false);refreshAll();
- alert(isEdit?"Record updated successfully!":"Record saved successfully!");
+ form.reset();
+ setEditMode(key,false);
+ refreshAll();
+ if(key==="students")prepareStudentForm();
+ alert(isEdit?"Record updated successfully!":"Record saved successfully!"+(key==="students"?" USN: "+r.usn:""));
 }
 function setEditMode(key,on){
  document.getElementById(key+"FormTitle").textContent=(on?"Update ":"Add ")+definitions[key].title;
@@ -365,21 +394,28 @@ function setEditMode(key,on){
 }
 function cancelEdit(key){
  document.getElementById(key+"Form").reset();
- delete editing[key];setEditMode(key,false);
+ delete editing[key];
+ setEditMode(key,false);
+ if(key==="students")prepareStudentForm();
 }
 function editRecord(key,id){
  const r=getData(key).find(x=>x._id===id);
  if(!r){alert("Record not found.");return;}
  const form=document.getElementById(key+"Form");
+ if(key==="exams"||key==="fees")populateStudentDropdowns();
  definitions[key].fields.forEach(f=>form.elements.namedItem(f).value=r[f]??"");
- editing[key]=id;setEditMode(key,true);showPage(key);
+ editing[key]=id;
+ setEditMode(key,true);
+ showPage(key);
 }
 function deleteRecord(key,id){
  if(!confirm("Delete this record?"))return;
- const data=getData(key),updated=data.filter(r=>r._id!==id);
+ const updated=getData(key).filter(r=>r._id!==id);
  if(!saveData(key,updated))return;
  if(editing[key]===id)cancelEdit(key);
- refreshAll();alert("Record deleted.");
+ refreshAll();
+ if(key==="students")prepareStudentForm();
+ alert("Record deleted successfully.");
 }
 function displayValues(key,r,index){
  if(key==="students")return [index+1,r.usn,r.name,r.dob,r.gender,r.phone,r.email,r.department,r.course,r.semester,r.admissionYear,r.address];
@@ -388,7 +424,8 @@ function displayValues(key,r,index){
  return definitions[key].fields.map(f=>r[f]??"");
 }
 function renderTable(key){
- const data=getData(key),search=document.getElementById(key+"Search").value.toLowerCase();
+ const data=key==="students"?sortStudents():getData(key);
+ const search=document.getElementById(key+"Search").value.toLowerCase();
  const filtered=data.map((r,i)=>({r,i})).filter(({r,i})=>
   displayValues(key,r,i).some(v=>String(v??"").toLowerCase().includes(search))
  );
@@ -404,22 +441,42 @@ function renderTable(key){
  html+="</tbody></table>";
  document.getElementById(key+"Table").innerHTML=html;
 }
+function populateStudentDropdowns(){
+ const students=sortStudents();
+ ["exams","fees"].forEach(key=>{
+  const select=document.querySelector("#"+key+"Form [name=usn]");
+  const previous=select.value;
+  select.innerHTML='<option value="">Select Student</option>';
+  students.forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s.usn;
+   option.textContent=s.usn+" - "+s.name;
+   select.appendChild(option);
+  });
+  if(previous)select.value=previous;
+ });
 
-/* ATTENDANCE REGISTER */
-function getAttendance(){
- return getData("attendance");
+ /* Attendance uses the same saved student sequence automatically. */
 }
-function getMarksFromPage(){
+
+/* ATTENDANCE */
+function getAttendance(){return getData("attendance");}
+function getSavedMarks(date){
  const marks={};
- document.querySelectorAll("#attendanceRegister input[type=radio]:checked").forEach(input=>{
+ getAttendance().forEach(r=>{if(r.date===date)marks[r.usn]=r.status;});
+ return marks;
+}
+function getCurrentMarks(){
+ const marks={};
+ document.querySelectorAll("#attendanceRegister input:checked").forEach(input=>{
   marks[input.dataset.usn]=input.value;
  });
  return marks;
 }
-function updateAttendanceCounts(){
- const marks=getMarksFromPage();
+function updateCounts(){
+ const marks=getCurrentMarks(),students=sortStudents();
  let p=0,a=0,u=0;
- getData("students").forEach(s=>{
+ students.forEach(s=>{
   if(marks[s.usn]==="P")p++;
   else if(marks[s.usn]==="A")a++;
   else u++;
@@ -428,106 +485,80 @@ function updateAttendanceCounts(){
  document.getElementById("absentCount").textContent=a;
  document.getElementById("unmarkedCount").textContent=u;
 }
-function renderAttendanceRegister(savedMarks=null){
- const students=getData("students");
- const date=document.getElementById("attendanceDate").value;
- const existing=savedMarks||{};
- let html='<table class="attendance-table"><thead><tr><th>Serial No.</th><th>Student USN</th><th>Student Name</th><th>Present (P)</th><th>Absent (A)</th></tr></thead><tbody>';
- if(!students.length){
-  html+='<tr><td colspan="5" class="empty">Please add students first.</td></tr>';
- }else{
-  students.forEach((s,i)=>{
-   const mark=existing[s.usn]||"";
-   html+="<tr>";
-   html+="<td>"+(i+1)+"</td>";
-   html+="<td><strong>"+escapeHTML(s.usn)+"</strong></td>";
-   html+="<td>"+escapeHTML(s.name)+"</td>";
-   html+='<td><label class="mark-option present"><input type="radio" name="mark_'+i+'" value="P" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="P"?"checked":"")+'>P</label></td>';
-   html+='<td><label class="mark-option absent"><input type="radio" name="mark_'+i+'" value="A" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="A"?"checked":"")+'>A</label></td>';
-   html+="</tr>";
-  });
- }
+function renderAttendanceRegister(saved=null){
+ const students=sortStudents();
+ const marks=saved||{};
+ let html='<table><thead><tr><th>Serial No.</th><th>Student USN</th><th>Student Name</th><th>Present (P)</th><th>Absent (A)</th></tr></thead><tbody>';
+ if(!students.length)html+='<tr><td colspan="5" class="empty">Please add students first.</td></tr>';
+ students.forEach((s,i)=>{
+  const mark=marks[s.usn]||"";
+  html+="<tr><td>"+(i+1)+"</td><td><strong>"+escapeHTML(s.usn)+"</strong></td><td>"+escapeHTML(s.name)+"</td>";
+  html+='<td><label class="mark-option present"><input type="radio" name="mark_'+i+'" value="P" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="P"?"checked":"")+'>P</label></td>';
+  html+='<td><label class="mark-option absent"><input type="radio" name="mark_'+i+'" value="A" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="A"?"checked":"")+'>A</label></td></tr>';
+ });
  html+="</tbody></table>";
  document.getElementById("attendanceRegister").innerHTML=html;
- document.getElementById("attendanceRegister").querySelectorAll("input").forEach(input=>{
-  input.addEventListener("change",updateAttendanceCounts);
- });
- updateAttendanceCounts();
-}
-function getSavedMarks(date){
- const marks={};
- getAttendance().forEach(r=>{
-  if(r.date===date)marks[r.usn]=r.status;
- });
- return marks;
+ document.querySelectorAll("#attendanceRegister input").forEach(input=>input.addEventListener("change",updateCounts));
+ updateCounts();
 }
 function loadAttendance(){
  const date=document.getElementById("attendanceDate").value;
- if(!date){alert("Please select an attendance date.");return;}
+ if(!date){alert("Select a date.");return;}
  renderAttendanceRegister(getSavedMarks(date));
- document.getElementById("attendanceMessage").textContent="Attendance for "+date+" loaded.";
+ document.getElementById("attendanceMessage").textContent="Attendance loaded for "+date;
 }
 function saveClassAttendance(){
  const date=document.getElementById("attendanceDate").value;
- if(!date){alert("Please select the attendance date.");return;}
- const students=getData("students");
- if(!students.length){alert("Please add students before taking attendance.");return;}
- const marks=getMarksFromPage();
+ if(!date){alert("Select an attendance date.");return;}
+ const students=sortStudents();
+ if(!students.length){alert("Add students first.");return;}
+ const marks=getCurrentMarks();
  const missing=students.filter(s=>!marks[s.usn]);
- if(missing.length){
-  alert("Please mark every student as Present (P) or Absent (A). Missing: "+missing.length);
-  return;
- }
- let data=getAttendance();
+ if(missing.length){alert("Please mark all students P or A. Remaining: "+missing.length);return;}
+ const data=getAttendance();
  students.forEach(s=>{
-  const existing=data.find(r=>r.date===date&&r.usn===s.usn);
-  if(existing){
-   existing.status=marks[s.usn];
-  }else{
-   data.push({_id:makeId(),usn:s.usn,date:date,status:marks[s.usn]});
-  }
+  const old=data.find(r=>r.date===date&&r.usn===s.usn);
+  if(old)old.status=marks[s.usn];
+  else data.push({_id:makeId(),usn:s.usn,date,status:marks[s.usn]});
  });
  if(!saveData("attendance",data))return;
  refreshAll();
- renderAttendanceHistory();
- document.getElementById("attendanceMessage").textContent="Attendance saved successfully for "+date+".";
+ document.getElementById("attendanceMessage").textContent="Attendance saved for "+date;
  alert("Class attendance saved successfully!");
 }
 function markAll(mark){
- document.querySelectorAll("#attendanceRegister input[value='"+mark+"']").forEach(input=>input.checked=true);
- updateAttendanceCounts();
+ document.querySelectorAll("#attendanceRegister input[value='"+mark+"']").forEach(i=>i.checked=true);
+ updateCounts();
 }
 function clearMarks(){
- document.querySelectorAll("#attendanceRegister input").forEach(input=>input.checked=false);
- updateAttendanceCounts();
+ document.querySelectorAll("#attendanceRegister input").forEach(i=>i.checked=false);
+ updateCounts();
 }
 function renderAttendanceHistory(){
  const search=document.getElementById("attendanceSearch").value.toLowerCase();
- const data=getAttendance().filter(r=>
-  (r.usn+" "+r.date+" "+r.status).toLowerCase().includes(search)
- );
+ const data=getAttendance().filter(r=>(r.usn+" "+r.date+" "+r.status).toLowerCase().includes(search));
  let html="<table><thead><tr><th>Date</th><th>Student USN</th><th>Status</th><th>Actions</th></tr></thead><tbody>";
- if(!data.length)html+='<tr><td colspan="4" class="empty">No attendance history found</td></tr>';
+ if(!data.length)html+='<tr><td colspan="4" class="empty">No attendance history</td></tr>';
  data.forEach(r=>{
   html+="<tr><td>"+escapeHTML(r.date)+"</td><td>"+escapeHTML(r.usn)+"</td><td>"+(r.status==="P"?"Present":"Absent")+"</td>";
-  html+='<td><button type="button" data-att-action="edit" data-id="'+escapeHTML(r._id)+'">Edit</button> <button type="button" class="danger" data-att-action="delete" data-id="'+escapeHTML(r._id)+'">Delete</button></td></tr>';
+  html+='<td><button type="button" data-att="edit" data-id="'+escapeHTML(r._id)+'">Edit</button> <button type="button" class="danger" data-att="delete" data-id="'+escapeHTML(r._id)+'">Delete</button></td></tr>';
  });
  html+="</tbody></table>";
  document.getElementById("attendanceHistory").innerHTML=html;
 }
 function editAttendance(id){
- const record=getAttendance().find(r=>r._id===id);
- if(!record)return alert("Attendance record not found.");
- document.getElementById("attendanceDate").value=record.date;
- const marks=getSavedMarks(record.date);
- renderAttendanceRegister(marks);
- document.getElementById("attendanceMessage").textContent="Loaded attendance for editing. Save the class attendance to apply changes.";
- document.getElementById("attendanceDate").scrollIntoView({behavior:"smooth"});
+ const r=getAttendance().find(x=>x._id===id);
+ if(!r)return alert("Record not found.");
+ document.getElementById("attendanceDate").value=r.date;
+ renderAttendanceRegister(getSavedMarks(r.date));
+ document.getElementById("attendanceMessage").textContent="Edit the student's P/A selection and save the class attendance.";
 }
 function deleteAttendance(id){
  if(!confirm("Delete this attendance record?"))return;
- const updated=getAttendance().filter(r=>r._id!==id);
- if(saveData("attendance",updated)){refreshAll();renderAttendanceHistory();}
+ if(saveData("attendance",getAttendance().filter(r=>r._id!==id))){
+  refreshAll();
+  loadAttendance();
+ }
 }
 function refreshAll(){
  ["students","teachers","exams","fees"].forEach(renderTable);
@@ -536,9 +567,11 @@ function refreshAll(){
  document.getElementById("attendanceCount").textContent=getAttendance().length;
  document.getElementById("examCount").textContent=getData("exams").length;
  document.getElementById("feeCount").textContent=getData("fees").length;
+ populateStudentDropdowns();
  renderAttendanceHistory();
 }
 
+/* EVENT LISTENERS */
 document.getElementById("loginForm").addEventListener("submit",login);
 document.getElementById("logoutBtn").addEventListener("click",logout);
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
@@ -554,10 +587,10 @@ document.addEventListener("click",e=>{
  }
  const cancel=e.target.closest("button[data-cancel]");
  if(cancel)cancelEdit(cancel.dataset.cancel);
- const ab=e.target.closest("button[data-att-action]");
+ const ab=e.target.closest("button[data-att]");
  if(ab){
-  if(ab.dataset.attAction==="edit")editAttendance(ab.dataset.id);
-  if(ab.dataset.attAction==="delete")deleteAttendance(ab.dataset.id);
+  if(ab.dataset.att==="edit")editAttendance(ab.dataset.id);
+  if(ab.dataset.att==="delete")deleteAttendance(ab.dataset.id);
  }
 });
 document.getElementById("attendanceDate").addEventListener("change",loadAttendance);
@@ -568,12 +601,16 @@ document.getElementById("allAbsentBtn").addEventListener("click",()=>markAll("A"
 document.getElementById("clearMarksBtn").addEventListener("click",clearMarks);
 document.getElementById("attendanceSearch").addEventListener("input",renderAttendanceHistory);
 
-/* Set today's date automatically using the local browser date */
+/* Set today's date */
 const today=new Date();
 const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 document.getElementById("attendanceDate").value=localDate;
+
+/* Initialize existing student data and next USN */
+sortStudents();
+prepareStudentForm();
 refreshAll();
-renderAttendanceRegister();
+renderAttendanceRegister(getSavedMarks(localDate));
 </script>
 </body>
 </html>
