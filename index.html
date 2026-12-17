@@ -4,14 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CampusPro - Student Management System</title>
+<title>CampusPro Student Management System</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f3f6fc;color:#1e293b}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0;border-radius:7px;padding:10px 15px;background:#3157d5;color:white}
 button:hover{filter:brightness(.93)}
-button:disabled{opacity:.5;cursor:not-allowed}
 .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#172554,#3157d5)}
 .login-card{background:white;padding:35px;border-radius:15px;width:100%;max-width:390px;box-shadow:0 15px 40px #0003}
 .login-card h1{text-align:center;color:#3157d5;margin-bottom:8px}
@@ -30,7 +29,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .logout,.danger{background:#dc3545}
 .page{display:none}
 .page.active{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:25px}
 .stat{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 10px #0f172a0c;border-left:4px solid #3157d5}
 .stat p{color:#64748b;font-size:14px;margin-bottom:10px}
 .stat h2{font-size:29px}
@@ -45,14 +44,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .green{background:#16834a}
 .search{width:100%;max-width:350px;padding:11px;border:1px solid #cbd5e1;border-radius:7px;margin-bottom:15px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
+table{width:100%;border-collapse:collapse;min-width:600px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e2e8f0;font-size:13px}
 th{background:#f1f5f9;color:#475569}
 td button{padding:7px 10px;margin:2px;font-size:12px}
 .empty{text-align:center;padding:25px;color:#64748b}
 .notice{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:8px;color:#1e40af;margin-bottom:16px;font-size:13px}
 .edit-notice{display:none;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:12px;border-radius:7px;margin-bottom:15px}
-.message{margin-top:12px;font-size:14px}
+.attendance-table{min-width:650px}
+.attendance-table th,.attendance-table td{text-align:center}
+.attendance-table td:nth-child(2),.attendance-table td:nth-child(3){text-align:left}
+.mark-option{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border:1px solid #cbd5e1;border-radius:7px;cursor:pointer;font-weight:bold;color:#475569}
+.mark-option input{display:none}
+.mark-option.present:has(input:checked){background:#dcfce7;border-color:#16a34a;color:#15803d}
+.mark-option.absent:has(input:checked){background:#fee2e2;border-color:#dc2626;color:#dc2626}
+.attendance-summary{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0}
+.summary-chip{padding:10px 15px;border-radius:8px;background:#f1f5f9;font-size:14px}
+.summary-chip strong{font-size:17px;margin-left:5px}
 @media(max-width:700px){
  .sidebar{position:static;width:100%;padding:12px}
  .brand{padding:8px 10px}
@@ -60,6 +68,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
  .nav-btn{font-size:12px;padding:10px}
  .main{margin-left:0;padding:15px}
  .topbar h1{font-size:21px}
+ .panel{padding:15px}
 }
 </style>
 </head>
@@ -75,7 +84,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
    <label>Password</label>
    <input id="password" type="password" required placeholder="Enter password">
    <button type="submit">Login</button>
-   <div class="message" id="loginError" style="color:#dc3545"></div>
+   <p id="loginError" style="color:#dc3545"></p>
   </form>
   <p style="font-size:12px">Demo login: admin / admin123</p>
  </div>
@@ -113,16 +122,15 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
    </div>
    <div class="panel">
     <h2>Welcome to CampusPro</h2>
-    <p>Manage student information, teachers, attendance, examination results and fee details.</p>
-    <br>
-    <div class="notice">Student USN is the unique identifier. Example: 2JI25CI001.</div>
+    <p>Manage students, teachers, attendance, examination results and fees.</p>
+    <br><div class="notice">Student records are displayed in the order they were registered, with automatic serial numbers.</div>
    </div>
   </section>
 
   <section class="page" id="students">
    <div class="panel">
     <h2 id="studentsFormTitle">Add Student</h2>
-    <div class="edit-notice" id="studentsEditNotice">You are editing a student record. Select Update Record to save changes.</div>
+    <div class="edit-notice" id="studentsEditNotice">Editing student record.</div>
     <form id="studentsForm">
      <div class="form-grid">
       <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001" pattern="[A-Za-z0-9]+" title="Enter a valid USN"></div>
@@ -139,13 +147,13 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
      </div>
      <div class="actions">
       <button type="submit" id="studentsSaveBtn">Save Student</button>
-      <button type="button" class="secondary" data-action="cancel" data-key="students">Cancel / Clear</button>
+      <button type="button" class="secondary" data-cancel="students">Cancel / Clear</button>
      </div>
     </form>
    </div>
    <div class="panel">
     <h2>Student Records</h2>
-    <input class="search" id="studentsSearch" placeholder="Search by USN, name, department...">
+    <input class="search" id="studentsSearch" placeholder="Search USN, name, department...">
     <div class="table-wrap" id="studentsTable"></div>
    </div>
   </section>
@@ -153,7 +161,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
   <section class="page" id="teachers">
    <div class="panel">
     <h2 id="teachersFormTitle">Add Teacher</h2>
-    <div class="edit-notice" id="teachersEditNotice">You are editing a teacher record.</div>
+    <div class="edit-notice" id="teachersEditNotice">Editing teacher record.</div>
     <form id="teachersForm">
      <div class="form-grid">
       <div class="field"><label>Teacher Name *</label><input name="name" required></div>
@@ -164,7 +172,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
      </div>
      <div class="actions">
       <button type="submit" id="teachersSaveBtn">Save Teacher</button>
-      <button type="button" class="secondary" data-action="cancel" data-key="teachers">Cancel / Clear</button>
+      <button type="button" class="secondary" data-cancel="teachers">Cancel / Clear</button>
      </div>
     </form>
    </div>
@@ -173,48 +181,63 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
 
   <section class="page" id="attendance">
    <div class="panel">
-    <h2 id="attendanceFormTitle">Add Attendance</h2>
-    <div class="edit-notice" id="attendanceEditNotice">You are editing an attendance record.</div>
-    <form id="attendanceForm">
-     <div class="form-grid">
-      <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001"></div>
-      <div class="field"><label>Date *</label><input name="date" type="date" required></div>
-      <div class="field"><label>Status *</label><select name="status" required><option value="">Select</option><option>Present</option><option>Absent</option><option>Late</option></select></div>
+    <h2>Easy Class Attendance</h2>
+    <div class="notice">Select the date once. Then choose Present (P) or Absent (A) for each student. Student USNs and names are loaded automatically from Student Records.</div>
+    <div class="form-grid">
+     <div class="field">
+      <label>Attendance Date *</label>
+      <input type="date" id="attendanceDate" required>
      </div>
-     <div class="actions">
-      <button type="submit" id="attendanceSaveBtn">Save Attendance</button>
-      <button type="button" class="secondary" data-action="cancel" data-key="attendance">Cancel / Clear</button>
-     </div>
-    </form>
+    </div>
+    <div class="actions">
+     <button type="button" class="green" id="allPresentBtn">Mark All Present</button>
+     <button type="button" class="danger" id="allAbsentBtn">Mark All Absent</button>
+     <button type="button" class="secondary" id="clearMarksBtn">Clear Marks</button>
+    </div>
+    <div class="attendance-summary">
+     <div class="summary-chip">Present: <strong id="presentCount">0</strong></div>
+     <div class="summary-chip">Absent: <strong id="absentCount">0</strong></div>
+     <div class="summary-chip">Not Marked: <strong id="unmarkedCount">0</strong></div>
+    </div>
+    <div class="table-wrap" id="attendanceRegister"></div>
+    <div class="actions">
+     <button type="button" id="saveAttendanceBtn">Save Class Attendance</button>
+     <button type="button" class="secondary" id="loadAttendanceBtn">Load Saved Attendance</button>
+    </div>
+    <p id="attendanceMessage" style="margin-top:12px;font-size:14px"></p>
    </div>
-   <div class="panel"><h2>Attendance Records</h2><input class="search" id="attendanceSearch" placeholder="Search by USN..."><div class="table-wrap" id="attendanceTable"></div></div>
+   <div class="panel">
+    <h2>Attendance History</h2>
+    <input class="search" id="attendanceSearch" placeholder="Search by USN or date...">
+    <div class="table-wrap" id="attendanceHistory"></div>
+   </div>
   </section>
 
   <section class="page" id="exams">
    <div class="panel">
     <h2 id="examsFormTitle">Add Examination Result</h2>
-    <div class="edit-notice" id="examsEditNotice">You are editing an examination record.</div>
-    <div class="notice">Internal marks: 50 | External marks: 50 | Total: 100 | Minimum passing marks: 35.</div>
+    <div class="edit-notice" id="examsEditNotice">Editing examination record.</div>
+    <div class="notice">Internal: 50 | External: 50 | Total: 100 | Minimum passing marks: 35.</div>
     <form id="examsForm">
      <div class="form-grid">
       <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001"></div>
       <div class="field"><label>Subject *</label><input name="subject" required></div>
-      <div class="field"><label>Internal Marks (out of 50) *</label><input name="internal" type="number" min="0" max="50" required></div>
-      <div class="field"><label>External Marks (out of 50) *</label><input name="external" type="number" min="0" max="50" required></div>
+      <div class="field"><label>Internal Marks (50) *</label><input name="internal" type="number" min="0" max="50" required></div>
+      <div class="field"><label>External Marks (50) *</label><input name="external" type="number" min="0" max="50" required></div>
      </div>
      <div class="actions">
       <button type="submit" id="examsSaveBtn">Save Result</button>
-      <button type="button" class="secondary" data-action="cancel" data-key="exams">Cancel / Clear</button>
+      <button type="button" class="secondary" data-cancel="exams">Cancel / Clear</button>
      </div>
     </form>
    </div>
-   <div class="panel"><h2>Examination Records</h2><input class="search" id="examsSearch" placeholder="Search by USN or subject..."><div class="table-wrap" id="examsTable"></div></div>
+   <div class="panel"><h2>Examination Records</h2><input class="search" id="examsSearch" placeholder="Search USN or subject..."><div class="table-wrap" id="examsTable"></div></div>
   </section>
 
   <section class="page" id="fees">
    <div class="panel">
     <h2 id="feesFormTitle">Add Fee Record</h2>
-    <div class="edit-notice" id="feesEditNotice">You are editing a fee record.</div>
+    <div class="edit-notice" id="feesEditNotice">Editing fee record.</div>
     <form id="feesForm">
      <div class="form-grid">
       <div class="field"><label>Student USN *</label><input name="usn" required placeholder="2JI25CI001"></div>
@@ -225,7 +248,7 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
      </div>
      <div class="actions">
       <button type="submit" id="feesSaveBtn">Save Fee</button>
-      <button type="button" class="secondary" data-action="cancel" data-key="fees">Cancel / Clear</button>
+      <button type="button" class="secondary" data-cancel="fees">Cancel / Clear</button>
      </div>
     </form>
    </div>
@@ -237,334 +260,320 @@ td button{padding:7px 10px;margin:2px;font-size:12px}
 <script>
 "use strict";
 
-const definitions = {
- students:{
-  fields:["usn","name","dob","gender","phone","email","department","course","semester","admissionYear","address"],
-  columns:["USN","Name","DOB","Gender","Phone","Email","Department","Course","Semester","Admission Year","Address"],
-  title:"Student",saveLabel:"Save Student"
- },
- teachers:{
-  fields:["name","department","subject","phone","email"],
-  columns:["Name","Department","Subject","Phone","Email"],
-  title:"Teacher",saveLabel:"Save Teacher"
- },
- attendance:{
-  fields:["usn","date","status"],
-  columns:["Student USN","Date","Status"],
-  title:"Attendance",saveLabel:"Save Attendance"
- },
- exams:{
-  fields:["usn","subject","internal","external"],
-  columns:["Student USN","Subject","Internal","External","Total","Result","Grade"],
-  title:"Examination Result",saveLabel:"Save Result"
- },
- fees:{
-  fields:["usn","totalFee","paidAmount","date","mode"],
-  columns:["Student USN","Total Fee","Paid","Pending","Date","Payment Mode"],
-  title:"Fee Record",saveLabel:"Save Fee"
- }
+const definitions={
+ students:{fields:["usn","name","dob","gender","phone","email","department","course","semester","admissionYear","address"],columns:["Serial No.","USN","Name","DOB","Gender","Phone","Email","Department","Course","Semester","Admission Year","Address"],title:"Student",save:"Save Student"},
+ teachers:{fields:["name","department","subject","phone","email"],columns:["Name","Department","Subject","Phone","Email"],title:"Teacher",save:"Save Teacher"},
+ exams:{fields:["usn","subject","internal","external"],columns:["USN","Subject","Internal","External","Total","Result","Grade"],title:"Examination Result",save:"Save Result"},
+ fees:{fields:["usn","totalFee","paidAmount","date","mode"],columns:["USN","Total Fee","Paid","Pending","Date","Mode"],title:"Fee Record",save:"Save Fee"}
 };
-
-const keys=Object.keys(definitions);
 const prefix="campuspro_";
 const editing={};
+const keys=Object.keys(definitions);
 
 function makeId(){
  return "rec_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);
 }
-
 function getData(key){
  try{
-  const parsed=JSON.parse(localStorage.getItem(prefix+key)||"[]");
-  if(!Array.isArray(parsed))return [];
+  const data=JSON.parse(localStorage.getItem(prefix+key)||"[]");
+  if(!Array.isArray(data))return [];
   let changed=false;
-  parsed.forEach(record=>{
-   if(!record._id){
-    record._id=makeId();
-    changed=true;
-   }
-  });
-  if(changed)saveData(key,parsed);
-  return parsed;
- }catch(error){
-  console.error("Storage read error:",error);
-  return [];
- }
+  data.forEach(r=>{if(!r._id){r._id=makeId();changed=true;}});
+  if(changed)saveData(key,data);
+  return data;
+ }catch(e){console.error(e);return [];}
 }
-
 function saveData(key,data){
- try{
-  localStorage.setItem(prefix+key,JSON.stringify(data));
-  return true;
- }catch(error){
-  alert("Unable to save data. Your browser storage may be full or disabled.");
-  console.error(error);
-  return false;
- }
+ try{localStorage.setItem(prefix+key,JSON.stringify(data));return true;}
+ catch(e){alert("Could not save. Browser storage may be full.");return false;}
 }
-
-function login(event){
- event.preventDefault();
- const user=document.getElementById("username").value.trim();
- const pass=document.getElementById("password").value;
- if(user==="admin" && pass==="admin123"){
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function login(e){
+ e.preventDefault();
+ if(document.getElementById("username").value.trim()==="admin"&&document.getElementById("password").value==="admin123"){
   document.getElementById("loginScreen").style.display="none";
   document.getElementById("app").style.display="block";
   document.getElementById("loginError").textContent="";
   refreshAll();
- }else{
-  document.getElementById("loginError").textContent="Incorrect username or password.";
- }
+ }else document.getElementById("loginError").textContent="Incorrect username or password.";
 }
-
 function logout(){
  document.getElementById("app").style.display="none";
  document.getElementById("loginScreen").style.display="flex";
  document.getElementById("loginForm").reset();
 }
-
 function showPage(page){
- document.querySelectorAll(".page").forEach(section=>section.classList.remove("active"));
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  document.getElementById(page).classList.add("active");
- document.querySelectorAll(".nav-btn").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===page);
- });
- document.getElementById("pageTitle").textContent=
-  page==="exams"?"Examinations":page.charAt(0).toUpperCase()+page.slice(1);
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ document.getElementById("pageTitle").textContent=page==="exams"?"Examinations":page.charAt(0).toUpperCase()+page.slice(1);
+ if(page==="attendance")renderAttendanceRegister();
 }
-
 function readForm(key){
- const form=document.getElementById(key+"Form");
- const record={};
- definitions[key].fields.forEach(field=>{
-  record[field]=form.elements.namedItem(field).value.trim();
- });
- return record;
+ const form=document.getElementById(key+"Form"),r={};
+ definitions[key].fields.forEach(f=>r[f]=form.elements.namedItem(f).value.trim());
+ return r;
 }
-
 function findStudent(usn){
- return getData("students").some(student=>
-  String(student.usn||"").toUpperCase()===usn.toUpperCase()
- );
+ return getData("students").some(s=>s.usn.toUpperCase()===usn.toUpperCase());
 }
-
 function saveRecord(key){
  const form=document.getElementById(key+"Form");
  if(!form.reportValidity())return;
-
- const record=readForm(key);
- record._id=editing[key]||makeId();
-
- if(record.usn)record.usn=record.usn.toUpperCase();
-
- const data=getData(key);
- const isEditing=Boolean(editing[key]);
+ const r=readForm(key);
+ r._id=editing[key]||makeId();
+ if(r.usn)r.usn=r.usn.toUpperCase();
+ const data=getData(key),isEdit=Boolean(editing[key]);
 
  if(key==="students"){
-  const duplicate=data.some(item=>
-   item.usn.toUpperCase()===record.usn && item._id!==record._id
-  );
-  if(duplicate){
-   alert("This USN already exists. Please enter a different USN.");
-   return;
+  if(data.some(s=>s.usn.toUpperCase()===r.usn&&s._id!==r._id)){
+   alert("This USN already exists.");return;
   }
  }
-
- if(["attendance","exams","fees"].includes(key)){
-  if(!findStudent(record.usn)){
-   alert("Student USN not found. Please add this student first.");
-   return;
-  }
+ if(["exams","fees"].includes(key)&&!findStudent(r.usn)){
+  alert("Student USN not found. Please add the student first.");return;
  }
-
  if(key==="exams"){
-  const internal=Number(record.internal);
-  const external=Number(record.external);
-  if(internal<0||internal>50||external<0||external>50){
-   alert("Internal and External marks must each be between 0 and 50.");
-   return;
-  }
-  const total=internal+external;
-  record.total=total;
-  record.result=total>=35?"Pass":"Fail";
-  record.grade=total>=90?"A+":total>=80?"A":total>=70?"B":total>=60?"C":total>=50?"D":"F";
+  const i=Number(r.internal),x=Number(r.external);
+  if(i<0||i>50||x<0||x>50){alert("Marks must be between 0 and 50.");return;}
+  r.total=i+x;
+  r.result=r.total>=35?"Pass":"Fail";
+  r.grade=r.total>=90?"A+":r.total>=80?"A":r.total>=70?"B":r.total>=60?"C":r.total>=50?"D":"F";
  }
-
  if(key==="fees"){
-  const total=Number(record.totalFee);
-  const paid=Number(record.paidAmount);
-  if(total<0||paid<0||paid>total){
-   alert("Paid amount cannot be negative or greater than the total fee.");
-   return;
-  }
-  record.pendingAmount=total-paid;
+  const total=Number(r.totalFee),paid=Number(r.paidAmount);
+  if(total<0||paid<0||paid>total){alert("Paid amount cannot exceed total fee.");return;}
+  r.pendingAmount=total-paid;
  }
-
- let updatedData;
- if(isEditing){
+ let updated;
+ if(isEdit){
   const index=data.findIndex(item=>item._id===editing[key]);
-  if(index===-1){
-   alert("This record could not be found. Please refresh and try again.");
-   cancelEdit(key);
-   return;
-  }
-  updatedData=data.slice();
-  updatedData[index]=record;
- }else{
-  updatedData=data.concat(record);
- }
-
- if(!saveData(key,updatedData))return;
-
+  if(index<0){alert("Record not found.");cancelEdit(key);return;}
+  updated=data.slice();updated[index]=r;
+ }else updated=data.concat(r);
+ if(!saveData(key,updated))return;
  delete editing[key];
- form.reset();
- setEditMode(key,false);
- refreshAll();
- alert(isEditing?"Record updated successfully!":"Record saved successfully!");
+ form.reset();setEditMode(key,false);refreshAll();
+ alert(isEdit?"Record updated successfully!":"Record saved successfully!");
 }
-
-function editRecord(key,id){
- const record=getData(key).find(item=>item._id===id);
- if(!record){
-  alert("Record not found. Please refresh the page.");
-  return;
- }
- const form=document.getElementById(key+"Form");
- form.reset();
-
- definitions[key].fields.forEach(field=>{
-  const input=form.elements.namedItem(field);
-  if(input)input.value=record[field]??"";
- });
-
- editing[key]=id;
- setEditMode(key,true);
- showPage(key);
- document.getElementById(key+"FormTitle").scrollIntoView({behavior:"smooth",block:"center"});
-}
-
 function setEditMode(key,on){
- document.getElementById(key+"FormTitle").textContent=
-  (on?"Update ":"Add ")+definitions[key].title;
- document.getElementById(key+"SaveBtn").textContent=
-  on?"Update Record":definitions[key].saveLabel;
+ document.getElementById(key+"FormTitle").textContent=(on?"Update ":"Add ")+definitions[key].title;
+ document.getElementById(key+"SaveBtn").textContent=on?"Update Record":definitions[key].save;
  document.getElementById(key+"EditNotice").style.display=on?"block":"none";
 }
-
 function cancelEdit(key){
  document.getElementById(key+"Form").reset();
- delete editing[key];
- setEditMode(key,false);
+ delete editing[key];setEditMode(key,false);
 }
-
+function editRecord(key,id){
+ const r=getData(key).find(x=>x._id===id);
+ if(!r){alert("Record not found.");return;}
+ const form=document.getElementById(key+"Form");
+ definitions[key].fields.forEach(f=>form.elements.namedItem(f).value=r[f]??"");
+ editing[key]=id;setEditMode(key,true);showPage(key);
+}
 function deleteRecord(key,id){
- const data=getData(key);
- const record=data.find(item=>item._id===id);
- if(!record){
-  alert("Record not found.");
-  return;
- }
- if(!confirm("Are you sure you want to delete this record?"))return;
-
- const updatedData=data.filter(item=>item._id!==id);
- if(!saveData(key,updatedData))return;
-
+ if(!confirm("Delete this record?"))return;
+ const data=getData(key),updated=data.filter(r=>r._id!==id);
+ if(!saveData(key,updated))return;
  if(editing[key]===id)cancelEdit(key);
- refreshAll();
- alert("Record deleted successfully.");
+ refreshAll();alert("Record deleted.");
 }
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[char]));
+function displayValues(key,r,index){
+ if(key==="students")return [index+1,r.usn,r.name,r.dob,r.gender,r.phone,r.email,r.department,r.course,r.semester,r.admissionYear,r.address];
+ if(key==="exams")return [r.usn,r.subject,r.internal,r.external,r.total,r.result,r.grade];
+ if(key==="fees")return [r.usn,r.totalFee,r.paidAmount,r.pendingAmount,r.date,r.mode];
+ return definitions[key].fields.map(f=>r[f]??"");
 }
-
-function getDisplayValues(key,record){
- if(key==="exams"){
-  return [record.usn,record.subject,record.internal,record.external,record.total,record.result,record.grade];
- }
- if(key==="fees"){
-  return [record.usn,record.totalFee,record.paidAmount,record.pendingAmount,record.date,record.mode];
- }
- return definitions[key].fields.map(field=>record[field]??"");
-}
-
 function renderTable(key){
- const data=getData(key);
- const columns=definitions[key].columns;
- const search=document.getElementById(key+"Search").value.trim().toLowerCase();
-
- const filtered=data.filter(record=>
-  getDisplayValues(key,record).some(value=>
-   String(value??"").toLowerCase().includes(search)
-  )
+ const data=getData(key),search=document.getElementById(key+"Search").value.toLowerCase();
+ const filtered=data.map((r,i)=>({r,i})).filter(({r,i})=>
+  displayValues(key,r,i).some(v=>String(v??"").toLowerCase().includes(search))
  );
-
  let html="<table><thead><tr>";
- columns.forEach(column=>html+="<th>"+escapeHTML(column)+"</th>");
+ definitions[key].columns.forEach(c=>html+="<th>"+escapeHTML(c)+"</th>");
  html+="<th>Actions</th></tr></thead><tbody>";
-
- if(filtered.length===0){
-  html+='<tr><td colspan="'+(columns.length+1)+'" class="empty">No records found</td></tr>';
- }else{
-  filtered.forEach(record=>{
-   html+="<tr>";
-   getDisplayValues(key,record).forEach(value=>{
-    html+="<td>"+escapeHTML(value)+"</td>";
-   });
-   html+='<td><button type="button" data-action="edit" data-key="'+key+'" data-id="'+escapeHTML(record._id)+'">Edit</button>';
-   html+='<button type="button" class="danger" data-action="delete" data-key="'+key+'" data-id="'+escapeHTML(record._id)+'">Delete</button></td>';
-   html+="</tr>";
-  });
- }
+ if(!filtered.length)html+='<tr><td colspan="'+(definitions[key].columns.length+1)+'" class="empty">No records found</td></tr>';
+ filtered.forEach(({r,i})=>{
+  html+="<tr>";
+  displayValues(key,r,i).forEach(v=>html+="<td>"+escapeHTML(v)+"</td>");
+  html+='<td><button type="button" data-action="edit" data-key="'+key+'" data-id="'+escapeHTML(r._id)+'">Edit</button> <button type="button" class="danger" data-action="delete" data-key="'+key+'" data-id="'+escapeHTML(r._id)+'">Delete</button></td></tr>';
+ });
  html+="</tbody></table>";
  document.getElementById(key+"Table").innerHTML=html;
 }
 
+/* ATTENDANCE REGISTER */
+function getAttendance(){
+ return getData("attendance");
+}
+function getMarksFromPage(){
+ const marks={};
+ document.querySelectorAll("#attendanceRegister input[type=radio]:checked").forEach(input=>{
+  marks[input.dataset.usn]=input.value;
+ });
+ return marks;
+}
+function updateAttendanceCounts(){
+ const marks=getMarksFromPage();
+ let p=0,a=0,u=0;
+ getData("students").forEach(s=>{
+  if(marks[s.usn]==="P")p++;
+  else if(marks[s.usn]==="A")a++;
+  else u++;
+ });
+ document.getElementById("presentCount").textContent=p;
+ document.getElementById("absentCount").textContent=a;
+ document.getElementById("unmarkedCount").textContent=u;
+}
+function renderAttendanceRegister(savedMarks=null){
+ const students=getData("students");
+ const date=document.getElementById("attendanceDate").value;
+ const existing=savedMarks||{};
+ let html='<table class="attendance-table"><thead><tr><th>Serial No.</th><th>Student USN</th><th>Student Name</th><th>Present (P)</th><th>Absent (A)</th></tr></thead><tbody>';
+ if(!students.length){
+  html+='<tr><td colspan="5" class="empty">Please add students first.</td></tr>';
+ }else{
+  students.forEach((s,i)=>{
+   const mark=existing[s.usn]||"";
+   html+="<tr>";
+   html+="<td>"+(i+1)+"</td>";
+   html+="<td><strong>"+escapeHTML(s.usn)+"</strong></td>";
+   html+="<td>"+escapeHTML(s.name)+"</td>";
+   html+='<td><label class="mark-option present"><input type="radio" name="mark_'+i+'" value="P" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="P"?"checked":"")+'>P</label></td>';
+   html+='<td><label class="mark-option absent"><input type="radio" name="mark_'+i+'" value="A" data-usn="'+escapeHTML(s.usn)+'" '+(mark==="A"?"checked":"")+'>A</label></td>';
+   html+="</tr>";
+  });
+ }
+ html+="</tbody></table>";
+ document.getElementById("attendanceRegister").innerHTML=html;
+ document.getElementById("attendanceRegister").querySelectorAll("input").forEach(input=>{
+  input.addEventListener("change",updateAttendanceCounts);
+ });
+ updateAttendanceCounts();
+}
+function getSavedMarks(date){
+ const marks={};
+ getAttendance().forEach(r=>{
+  if(r.date===date)marks[r.usn]=r.status;
+ });
+ return marks;
+}
+function loadAttendance(){
+ const date=document.getElementById("attendanceDate").value;
+ if(!date){alert("Please select an attendance date.");return;}
+ renderAttendanceRegister(getSavedMarks(date));
+ document.getElementById("attendanceMessage").textContent="Attendance for "+date+" loaded.";
+}
+function saveClassAttendance(){
+ const date=document.getElementById("attendanceDate").value;
+ if(!date){alert("Please select the attendance date.");return;}
+ const students=getData("students");
+ if(!students.length){alert("Please add students before taking attendance.");return;}
+ const marks=getMarksFromPage();
+ const missing=students.filter(s=>!marks[s.usn]);
+ if(missing.length){
+  alert("Please mark every student as Present (P) or Absent (A). Missing: "+missing.length);
+  return;
+ }
+ let data=getAttendance();
+ students.forEach(s=>{
+  const existing=data.find(r=>r.date===date&&r.usn===s.usn);
+  if(existing){
+   existing.status=marks[s.usn];
+  }else{
+   data.push({_id:makeId(),usn:s.usn,date:date,status:marks[s.usn]});
+  }
+ });
+ if(!saveData("attendance",data))return;
+ refreshAll();
+ renderAttendanceHistory();
+ document.getElementById("attendanceMessage").textContent="Attendance saved successfully for "+date+".";
+ alert("Class attendance saved successfully!");
+}
+function markAll(mark){
+ document.querySelectorAll("#attendanceRegister input[value='"+mark+"']").forEach(input=>input.checked=true);
+ updateAttendanceCounts();
+}
+function clearMarks(){
+ document.querySelectorAll("#attendanceRegister input").forEach(input=>input.checked=false);
+ updateAttendanceCounts();
+}
+function renderAttendanceHistory(){
+ const search=document.getElementById("attendanceSearch").value.toLowerCase();
+ const data=getAttendance().filter(r=>
+  (r.usn+" "+r.date+" "+r.status).toLowerCase().includes(search)
+ );
+ let html="<table><thead><tr><th>Date</th><th>Student USN</th><th>Status</th><th>Actions</th></tr></thead><tbody>";
+ if(!data.length)html+='<tr><td colspan="4" class="empty">No attendance history found</td></tr>';
+ data.forEach(r=>{
+  html+="<tr><td>"+escapeHTML(r.date)+"</td><td>"+escapeHTML(r.usn)+"</td><td>"+(r.status==="P"?"Present":"Absent")+"</td>";
+  html+='<td><button type="button" data-att-action="edit" data-id="'+escapeHTML(r._id)+'">Edit</button> <button type="button" class="danger" data-att-action="delete" data-id="'+escapeHTML(r._id)+'">Delete</button></td></tr>';
+ });
+ html+="</tbody></table>";
+ document.getElementById("attendanceHistory").innerHTML=html;
+}
+function editAttendance(id){
+ const record=getAttendance().find(r=>r._id===id);
+ if(!record)return alert("Attendance record not found.");
+ document.getElementById("attendanceDate").value=record.date;
+ const marks=getSavedMarks(record.date);
+ renderAttendanceRegister(marks);
+ document.getElementById("attendanceMessage").textContent="Loaded attendance for editing. Save the class attendance to apply changes.";
+ document.getElementById("attendanceDate").scrollIntoView({behavior:"smooth"});
+}
+function deleteAttendance(id){
+ if(!confirm("Delete this attendance record?"))return;
+ const updated=getAttendance().filter(r=>r._id!==id);
+ if(saveData("attendance",updated)){refreshAll();renderAttendanceHistory();}
+}
 function refreshAll(){
- keys.forEach(renderTable);
+ ["students","teachers","exams","fees"].forEach(renderTable);
  document.getElementById("studentCount").textContent=getData("students").length;
  document.getElementById("teacherCount").textContent=getData("teachers").length;
- document.getElementById("attendanceCount").textContent=getData("attendance").length;
+ document.getElementById("attendanceCount").textContent=getAttendance().length;
  document.getElementById("examCount").textContent=getData("exams").length;
  document.getElementById("feeCount").textContent=getData("fees").length;
+ renderAttendanceHistory();
 }
 
-/* Login and logout */
 document.getElementById("loginForm").addEventListener("submit",login);
 document.getElementById("logoutBtn").addEventListener("click",logout);
-
-/* Navigation */
-document.querySelectorAll(".nav-btn").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
-});
-
-/* Form submission */
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 keys.forEach(key=>{
- document.getElementById(key+"Form").addEventListener("submit",event=>{
-  event.preventDefault();
-  saveRecord(key);
- });
+ document.getElementById(key+"Form").addEventListener("submit",e=>{e.preventDefault();saveRecord(key);});
  document.getElementById(key+"Search").addEventListener("input",()=>renderTable(key));
 });
-
-/* Edit, delete and cancel buttons */
-document.addEventListener("click",event=>{
- const button=event.target.closest("button[data-action]");
- if(!button)return;
-
- const action=button.dataset.action;
- const key=button.dataset.key;
- const id=button.dataset.id;
-
- if(action==="edit")editRecord(key,id);
- if(action==="delete")deleteRecord(key,id);
- if(action==="cancel")cancelEdit(key);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-action]");
+ if(b){
+  if(b.dataset.action==="edit")editRecord(b.dataset.key,b.dataset.id);
+  if(b.dataset.action==="delete")deleteRecord(b.dataset.key,b.dataset.id);
+ }
+ const cancel=e.target.closest("button[data-cancel]");
+ if(cancel)cancelEdit(cancel.dataset.cancel);
+ const ab=e.target.closest("button[data-att-action]");
+ if(ab){
+  if(ab.dataset.attAction==="edit")editAttendance(ab.dataset.id);
+  if(ab.dataset.attAction==="delete")deleteAttendance(ab.dataset.id);
+ }
 });
+document.getElementById("attendanceDate").addEventListener("change",loadAttendance);
+document.getElementById("saveAttendanceBtn").addEventListener("click",saveClassAttendance);
+document.getElementById("loadAttendanceBtn").addEventListener("click",loadAttendance);
+document.getElementById("allPresentBtn").addEventListener("click",()=>markAll("P"));
+document.getElementById("allAbsentBtn").addEventListener("click",()=>markAll("A"));
+document.getElementById("clearMarksBtn").addEventListener("click",clearMarks);
+document.getElementById("attendanceSearch").addEventListener("input",renderAttendanceHistory);
 
-/* Initial display */
+/* Set today's date automatically using the local browser date */
+const today=new Date();
+const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+document.getElementById("attendanceDate").value=localDate;
 refreshAll();
+renderAttendanceRegister();
 </script>
 </body>
 </html>
